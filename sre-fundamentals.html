@@ -1,0 +1,1775 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SRE Fundamentals — Complete Guide</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;500;600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #050a0f;
+    --surface: #0a1420;
+    --surface2: #0f1e2e;
+    --border: #1a3550;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #7c3aed;
+    --accent4: #10b981;
+    --accent5: #f59e0b;
+    --text: #e2eaf5;
+    --text-muted: #7a9bb5;
+    --mono: 'Space Mono', monospace;
+    --sans: 'Outfit', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* BG grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(0,212,255,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0,212,255,0.03) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* HERO */
+  .hero {
+    position: relative;
+    padding: 80px 40px 60px;
+    text-align: center;
+    z-index: 1;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -100px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 800px;
+    height: 800px;
+    background: radial-gradient(circle, rgba(0,212,255,0.08) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero-badge {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--accent);
+    border: 1px solid rgba(0,212,255,0.3);
+    padding: 6px 16px;
+    border-radius: 20px;
+    margin-bottom: 24px;
+    letter-spacing: 2px;
+    animation: fadeDown 0.6s ease both;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.8rem, 6vw, 5rem);
+    font-weight: 900;
+    line-height: 1.05;
+    margin-bottom: 20px;
+    animation: fadeDown 0.7s ease both;
+    animation-delay: 0.1s;
+  }
+
+  .hero h1 span {
+    background: linear-gradient(135deg, var(--accent), #0080ff);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .hero p {
+    font-size: 1.1rem;
+    color: var(--text-muted);
+    max-width: 600px;
+    margin: 0 auto 40px;
+    line-height: 1.7;
+    animation: fadeDown 0.8s ease both;
+    animation-delay: 0.2s;
+  }
+
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 48px;
+    animation: fadeDown 0.9s ease both;
+    animation-delay: 0.3s;
+  }
+
+  .stat {
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: var(--mono);
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-top: 4px;
+  }
+
+  /* NAV PILLS */
+  .nav-pills {
+    display: flex;
+    gap: 8px;
+    padding: 20px 40px;
+    overflow-x: auto;
+    z-index: 10;
+    position: sticky;
+    top: 0;
+    background: rgba(5,10,15,0.95);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    scrollbar-width: none;
+    animation: fadeDown 1s ease both;
+    animation-delay: 0.4s;
+  }
+
+  .nav-pills::-webkit-scrollbar { display: none; }
+
+  .pill {
+    flex-shrink: 0;
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    color: var(--text-muted);
+    background: transparent;
+    transition: all 0.2s;
+    white-space: nowrap;
+    font-family: var(--sans);
+  }
+
+  .pill:hover { border-color: var(--accent); color: var(--accent); }
+  .pill.active { background: var(--accent); color: #000; border-color: var(--accent); font-weight: 700; }
+
+  /* MAIN LAYOUT */
+  .main {
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 60px 40px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* SECTION */
+  .section {
+    display: none;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .section.active { display: block; }
+
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes fadeDown { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+  .section-title {
+    font-size: 2rem;
+    font-weight: 800;
+    margin-bottom: 8px;
+  }
+
+  .section-sub {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    margin-bottom: 48px;
+    line-height: 1.6;
+  }
+
+  /* CONCEPT CARDS */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+    background: var(--card-color, var(--accent));
+    opacity: 0.7;
+  }
+
+  .card:hover {
+    transform: translateY(-3px);
+    border-color: var(--card-color, var(--accent));
+    box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+  }
+
+  .card-icon {
+    font-size: 2rem;
+    margin-bottom: 12px;
+  }
+
+  .card h3 {
+    font-size: 1rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    color: var(--card-color, var(--text));
+  }
+
+  .card p {
+    font-size: 0.85rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+
+  /* BIG CONCEPT BLOCKS */
+  .concept-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 36px;
+    margin-bottom: 28px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .concept-block::after {
+    content: '';
+    position: absolute;
+    top: -60px; right: -60px;
+    width: 200px; height: 200px;
+    background: radial-gradient(circle, var(--block-glow, rgba(0,212,255,0.06)) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .concept-tag {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10px;
+    padding: 4px 10px;
+    border-radius: 4px;
+    background: rgba(0,212,255,0.1);
+    color: var(--accent);
+    border: 1px solid rgba(0,212,255,0.2);
+    letter-spacing: 1px;
+    margin-bottom: 16px;
+  }
+
+  .concept-block h2 {
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+  }
+
+  .concept-block .desc {
+    color: var(--text-muted);
+    line-height: 1.7;
+    margin-bottom: 24px;
+    font-size: 0.95rem;
+  }
+
+  /* FORMULA / HIGHLIGHT BOX */
+  .formula {
+    background: #020810;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 20px 24px;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    color: var(--accent);
+    margin: 16px 0;
+    line-height: 1.8;
+  }
+
+  .formula .comment { color: var(--text-muted); font-style: italic; }
+  .formula .highlight { color: var(--accent2); }
+  .formula .green { color: var(--accent4); }
+
+  /* INFO GRID */
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 20px;
+  }
+
+  .info-item {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+  }
+
+  .info-item .label {
+    font-size: 0.7rem;
+    font-family: var(--mono);
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+  }
+
+  .info-item .value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  /* TIER TABLE */
+  .tier-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    margin-top: 16px;
+  }
+
+  .tier-table th {
+    background: var(--surface2);
+    padding: 12px 16px;
+    text-align: left;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    letter-spacing: 1px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .tier-table td {
+    padding: 12px 16px;
+    border-bottom: 1px solid rgba(26,53,80,0.5);
+    vertical-align: top;
+    line-height: 1.5;
+  }
+
+  .tier-table tr:hover td { background: rgba(255,255,255,0.02); }
+
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    font-family: var(--mono);
+  }
+
+  .badge-green { background: rgba(16,185,129,0.15); color: var(--accent4); }
+  .badge-yellow { background: rgba(245,158,11,0.15); color: var(--accent5); }
+  .badge-red { background: rgba(239,68,68,0.15); color: #ef4444; }
+  .badge-blue { background: rgba(0,212,255,0.12); color: var(--accent); }
+
+  /* PIPELINE VISUAL */
+  .pipeline {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    margin: 24px 0;
+    overflow-x: auto;
+    padding: 16px 0;
+  }
+
+  .pipeline-step {
+    flex-shrink: 0;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 20px;
+    text-align: center;
+    min-width: 110px;
+    position: relative;
+  }
+
+  .pipeline-step .step-icon { font-size: 1.5rem; margin-bottom: 6px; }
+  .pipeline-step .step-label { font-size: 0.75rem; font-weight: 600; }
+  .pipeline-step .step-sub { font-size: 0.65rem; color: var(--text-muted); margin-top: 4px; }
+
+  .pipeline-arrow {
+    flex-shrink: 0;
+    color: var(--accent);
+    font-size: 1.2rem;
+    padding: 0 6px;
+  }
+
+  /* ERROR BUDGET GAUGE */
+  .gauge-row {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 16px;
+    margin: 20px 0;
+  }
+
+  .gauge-box {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+
+  .gauge-label { font-size: 0.78rem; color: var(--text-muted); margin-bottom: 8px; font-family: var(--mono); }
+  .gauge-val { font-size: 1.6rem; font-weight: 800; font-family: var(--mono); margin-bottom: 10px; }
+
+  .gauge-bar-bg {
+    background: rgba(255,255,255,0.07);
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .gauge-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    transition: width 1s ease;
+  }
+
+  /* RUNBOOK STEP */
+  .runbook {
+    counter-reset: step;
+  }
+
+  .runbook-step {
+    display: flex;
+    gap: 20px;
+    margin-bottom: 20px;
+    align-items: flex-start;
+  }
+
+  .runbook-step::before {
+    counter-increment: step;
+    content: counter(step, decimal-leading-zero);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--accent);
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 6px;
+    padding: 6px 10px;
+    flex-shrink: 0;
+    line-height: 1;
+    margin-top: 2px;
+  }
+
+  .runbook-step-content h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 4px; }
+  .runbook-step-content p { font-size: 0.83rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* CALLOUT */
+  .callout {
+    display: flex;
+    gap: 16px;
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.2);
+    border-radius: 10px;
+    padding: 20px;
+    margin: 20px 0;
+    align-items: flex-start;
+  }
+
+  .callout.warn { background: rgba(245,158,11,0.05); border-color: rgba(245,158,11,0.2); }
+  .callout.danger { background: rgba(239,68,68,0.05); border-color: rgba(239,68,68,0.2); }
+  .callout.success { background: rgba(16,185,129,0.05); border-color: rgba(16,185,129,0.2); }
+
+  .callout-icon { font-size: 1.3rem; flex-shrink: 0; margin-top: 2px; }
+  .callout-text h4 { font-size: 0.88rem; font-weight: 700; margin-bottom: 4px; }
+  .callout-text p { font-size: 0.82rem; color: var(--text-muted); line-height: 1.6; }
+
+  /* COMPARISON */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin: 20px 0;
+  }
+
+  .compare-col {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+  }
+
+  .compare-col h4 {
+    font-size: 0.85rem;
+    font-weight: 700;
+    margin-bottom: 14px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .compare-col ul { list-style: none; }
+  .compare-col li {
+    font-size: 0.82rem;
+    color: var(--text-muted);
+    padding: 5px 0;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+    line-height: 1.5;
+  }
+
+  .compare-col li::before { content: '→'; color: var(--accent4); flex-shrink: 0; }
+
+  /* PILLAR VISUAL */
+  .pillars {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin: 24px 0;
+  }
+
+  .pillar {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px 16px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .pillar::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--pillar-color);
+  }
+
+  .pillar-icon { font-size: 2rem; margin-bottom: 10px; }
+  .pillar h4 { font-size: 0.8rem; font-weight: 700; margin-bottom: 6px; }
+  .pillar p { font-size: 0.72rem; color: var(--text-muted); line-height: 1.5; }
+
+  /* QUOTE / KEY INSIGHT */
+  .insight {
+    border-left: 3px solid var(--accent3);
+    padding: 16px 20px;
+    background: rgba(124,58,237,0.06);
+    border-radius: 0 8px 8px 0;
+    margin: 20px 0;
+  }
+
+  .insight p {
+    font-size: 0.9rem;
+    font-style: italic;
+    color: var(--text);
+    line-height: 1.7;
+  }
+
+  .insight .attr {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 8px;
+    font-style: normal;
+    font-family: var(--mono);
+  }
+
+  /* INCIDENT TIMELINE */
+  .timeline {
+    position: relative;
+    padding-left: 32px;
+    margin: 20px 0;
+  }
+
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent), transparent);
+  }
+
+  .tl-item {
+    position: relative;
+    margin-bottom: 20px;
+  }
+
+  .tl-item::before {
+    content: '';
+    position: absolute;
+    left: -26px;
+    top: 5px;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--tl-color, var(--accent));
+    border: 2px solid var(--bg);
+    box-shadow: 0 0 0 3px rgba(0,212,255,0.15);
+  }
+
+  .tl-time {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--accent);
+    margin-bottom: 4px;
+  }
+
+  .tl-title { font-size: 0.88rem; font-weight: 700; margin-bottom: 4px; }
+  .tl-desc { font-size: 0.8rem; color: var(--text-muted); line-height: 1.5; }
+
+  /* TAG CLOUD */
+  .tags { display: flex; flex-wrap: wrap; gap: 8px; margin: 16px 0; }
+  .tag {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid;
+    cursor: default;
+  }
+
+  @media (max-width: 600px) {
+    .hero { padding: 60px 20px 40px; }
+    .nav-pills { padding: 16px 20px; }
+    .main { padding: 40px 20px; }
+    .pillars { grid-template-columns: repeat(2, 1fr); }
+    .compare { grid-template-columns: 1fr; }
+    .hero-stats { gap: 24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-badge">COMPLETE LEARNING GUIDE</div>
+  <h1>Site Reliability<br><span>Engineering</span> Fundamentals</h1>
+  <p>The complete knowledge map for SRE practitioners — from core principles to production mastery. Built for engineers who run systems that matter.</p>
+  <div class="hero-stats">
+    <div class="stat"><div class="stat-num">12</div><div class="stat-label">Core Topics</div></div>
+    <div class="stat"><div class="stat-num">50+</div><div class="stat-label">Concepts</div></div>
+    <div class="stat"><div class="stat-num">∞</div><div class="stat-label">Reliability</div></div>
+  </div>
+</div>
+
+<div class="nav-pills">
+  <button class="pill active" onclick="show('overview')">🗺 Overview</button>
+  <button class="pill" onclick="show('slos')">📊 SLIs / SLOs / SLAs</button>
+  <button class="pill" onclick="show('error-budget')">💰 Error Budgets</button>
+  <button class="pill" onclick="show('toil')">🔁 Toil</button>
+  <button class="pill" onclick="show('monitoring')">📡 Monitoring</button>
+  <button class="pill" onclick="show('incidents')">🚨 Incidents</button>
+  <button class="pill" onclick="show('postmortems')">📋 Postmortems</button>
+  <button class="pill" onclick="show('capacity')">⚖️ Capacity Planning</button>
+  <button class="pill" onclick="show('release')">🚀 Release Eng</button>
+  <button class="pill" onclick="show('oncall')">📟 On-Call</button>
+  <button class="pill" onclick="show('resilience')">🛡 Resilience</button>
+  <button class="pill" onclick="show('culture')">🧠 Culture</button>
+</div>
+
+<div class="main">
+
+  <!-- OVERVIEW -->
+  <div id="overview" class="section active">
+    <div class="section-title">What is SRE?</div>
+    <p class="section-sub">Site Reliability Engineering is what you get when you treat operations as a software engineering problem. Coined by Google in 2003, it bridges the gap between development velocity and operational stability.</p>
+
+    <div class="concept-block">
+      <div class="concept-tag">ORIGIN</div>
+      <h2>The SRE Philosophy</h2>
+      <p class="desc">Google's Ben Treynor Sloss defined SRE as <em>"what happens when a software engineer is asked to design an operations function."</em> SREs apply engineering principles — automation, measurement, feedback loops — to make systems reliable, scalable, and efficient.</p>
+      <div class="insight">
+        <p>"Hope is not a strategy. Reliability is not an accident. SRE is the discipline that turns both into engineering problems."</p>
+        <div class="attr">— SRE Book, Google</div>
+      </div>
+    </div>
+
+    <div class="pillars">
+      <div class="pillar" style="--pillar-color: var(--accent);">
+        <div class="pillar-icon">🎯</div>
+        <h4>Reliability First</h4>
+        <p>Define and measure reliability before optimizing</p>
+      </div>
+      <div class="pillar" style="--pillar-color: var(--accent2);">
+        <div class="pillar-icon">🤖</div>
+        <h4>Automate Everything</h4>
+        <p>Eliminate toil. Humans for judgment, machines for repetition</p>
+      </div>
+      <div class="pillar" style="--pillar-color: var(--accent3);">
+        <div class="pillar-icon">📊</div>
+        <h4>Data-Driven</h4>
+        <p>Decisions backed by SLIs, metrics, and error budgets</p>
+      </div>
+      <div class="pillar" style="--pillar-color: var(--accent4);">
+        <div class="pillar-icon">🔄</div>
+        <h4>Blameless Culture</h4>
+        <p>Failures are system problems, not human failures</p>
+      </div>
+    </div>
+
+    <div class="cards-grid">
+      <div class="card" style="--card-color: var(--accent);">
+        <div class="card-icon">⚖️</div>
+        <h3>Dev vs Ops Balance</h3>
+        <p>SRE spends up to 50% time on features / engineering work, and caps operational work at 50%. This balance is enforced, not aspirational.</p>
+      </div>
+      <div class="card" style="--card-color: var(--accent2);">
+        <div class="card-icon">💰</div>
+        <h3>Error Budget Model</h3>
+        <p>Reliability has a "budget." You can spend it on risk and velocity, or save it. Once spent, feature releases stop until it replenishes.</p>
+      </div>
+      <div class="card" style="--card-color: var(--accent3);">
+        <div class="card-icon">📉</div>
+        <h3>Toil Reduction</h3>
+        <p>Repetitive, manual work that scales linearly with traffic must be identified and automated. Toil > 50% is a red flag.</p>
+      </div>
+      <div class="card" style="--card-color: var(--accent4);">
+        <div class="card-icon">🩺</div>
+        <h3>Service Ownership</h3>
+        <p>SREs own production. They write runbooks, define SLOs, manage capacity, and lead incident response.</p>
+      </div>
+      <div class="card" style="--card-color: var(--accent5);">
+        <div class="card-icon">🔬</div>
+        <h3>Engineering Mindset</h3>
+        <p>Observability, chaos engineering, gradual rollouts — SRE applies scientific rigor to production environments.</p>
+      </div>
+      <div class="card" style="--card-color: #a78bfa;">
+        <div class="card-icon">🤝</div>
+        <h3>Shared Responsibility</h3>
+        <p>SREs partner with dev teams. Reliability is co-owned. Dev teams must maintain SLOs or SRE support can be withdrawn.</p>
+      </div>
+    </div>
+
+    <div class="compare">
+      <div class="compare-col">
+        <h4>🔧 Traditional Ops</h4>
+        <ul>
+          <li>Manual toil and repetitive tasks</li>
+          <li>Tribal knowledge, no documentation</li>
+          <li>Blame culture after incidents</li>
+          <li>Slow deployments, high risk aversion</li>
+          <li>Reactive: fix when broken</li>
+          <li>Siloed teams (dev throws over wall)</li>
+        </ul>
+      </div>
+      <div class="compare-col">
+        <h4>🚀 SRE Approach</h4>
+        <ul>
+          <li>Automate toil, invest in tooling</li>
+          <li>Runbooks, postmortems, wikis</li>
+          <li>Blameless retrospectives</li>
+          <li>Controlled rollouts via error budgets</li>
+          <li>Proactive: SLOs, capacity, resilience</li>
+          <li>Embedded SRE with dev teams</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- SLIs / SLOs / SLAs -->
+  <div id="slos" class="section">
+    <div class="section-title">SLIs, SLOs & SLAs</div>
+    <p class="section-sub">The measurement hierarchy that forms the backbone of SRE. Everything flows from these three definitions — your entire reliability strategy depends on getting them right.</p>
+
+    <div class="concept-block" style="--block-glow: rgba(0,212,255,0.08);">
+      <div class="concept-tag">SLI</div>
+      <h2>Service Level Indicator</h2>
+      <p class="desc">A carefully defined quantitative measure of some aspect of the level of service being provided. SLIs are the raw signals — the things you actually measure.</p>
+      <div class="formula">
+        <span class="comment"># Common SLI types</span><br>
+        <span class="highlight">Availability</span> = good_requests / total_requests × 100<br>
+        <span class="highlight">Latency    </span> = % requests completed &lt; threshold (e.g., 200ms)<br>
+        <span class="highlight">Throughput </span> = requests processed per second<br>
+        <span class="highlight">Error Rate </span> = failed_requests / total_requests × 100<br>
+        <span class="highlight">Saturation </span> = % of resource capacity used<br>
+        <span class="highlight">Durability </span> = % data retained without loss (storage)
+      </div>
+    </div>
+
+    <div class="concept-block" style="--block-glow: rgba(124,58,237,0.08);">
+      <div class="concept-tag">SLO</div>
+      <h2>Service Level Objective</h2>
+      <p class="desc">A target value (or range) for an SLI. SLOs define what "reliable enough" means for your service. They are internal targets — aspirational but enforceable.</p>
+      <div class="formula">
+        <span class="comment"># SLO examples</span><br>
+        <span class="green">Availability:</span> 99.9% of requests succeed over a 30-day window<br>
+        <span class="green">Latency:    </span> 99th percentile latency &lt; 300ms over 7 days<br>
+        <span class="green">Error Rate: </span> &lt; 0.1% of API calls return 5xx errors per day
+      </div>
+      <div class="callout">
+        <div class="callout-icon">💡</div>
+        <div class="callout-text">
+          <h4>Setting SLOs</h4>
+          <p>Start with user happiness: what level of reliability makes users not notice failures? Don't set SLOs too high — 100% availability is impossible and kills velocity. 99.9% (3 nines) = 8.76 hrs downtime/year. 99.99% (4 nines) = 52.6 min/year.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-block" style="--block-glow: rgba(245,158,11,0.08);">
+      <div class="concept-tag">SLA</div>
+      <h2>Service Level Agreement</h2>
+      <p class="desc">A contract between a service provider and customer that includes consequences (compensation, penalties) for meeting or missing SLOs. SLAs are external and legally binding.</p>
+      <div class="callout warn">
+        <div class="callout-icon">⚠️</div>
+        <div class="callout-text">
+          <h4>SLO vs SLA</h4>
+          <p>Your internal SLO must be stricter than your SLA. If SLA = 99.9%, set SLO = 99.95%. This gives you a buffer before you breach contract.</p>
+        </div>
+      </div>
+    </div>
+
+    <table class="tier-table">
+      <tr>
+        <th>NINES</th><th>AVAILABILITY</th><th>DOWNTIME / YEAR</th><th>DOWNTIME / MONTH</th><th>TYPICAL USE</th>
+      </tr>
+      <tr>
+        <td><span class="badge badge-red">2 nines</span></td>
+        <td>99%</td><td>87.6 hours</td><td>7.3 hours</td><td>Internal tools</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-yellow">3 nines</span></td>
+        <td>99.9%</td><td>8.76 hours</td><td>43.8 min</td><td>Standard SaaS</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-blue">4 nines</span></td>
+        <td>99.99%</td><td>52.6 min</td><td>4.38 min</td><td>Critical services</td>
+      </tr>
+      <tr>
+        <td><span class="badge badge-green">5 nines</span></td>
+        <td>99.999%</td><td>5.26 min</td><td>26 seconds</td><td>Telecom, finance</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- ERROR BUDGETS -->
+  <div id="error-budget" class="section">
+    <div class="section-title">Error Budgets</div>
+    <p class="section-sub">The most powerful concept in SRE. Error budgets transform the dev vs ops conflict into a shared data-driven framework for balancing reliability with feature velocity.</p>
+
+    <div class="concept-block">
+      <div class="concept-tag">CORE CONCEPT</div>
+      <h2>What is an Error Budget?</h2>
+      <p class="desc">The amount of unreliability you are allowed to have. If your SLO is 99.9% availability, your error budget is 0.1% — roughly 43 minutes of downtime per month. You can "spend" this budget on risky deployments, experiments, or accept it as natural failure.</p>
+      <div class="formula">
+        <span class="highlight">Error Budget</span> = 1 - SLO target<br>
+        <span class="comment"># If SLO = 99.9%</span><br>
+        Error Budget = 1 - 0.999 = <span class="green">0.001 = 0.1%</span><br><br>
+        <span class="highlight">Budget Remaining</span> = Error Budget - Errors Consumed<br>
+        <span class="highlight">Burn Rate      </span> = Actual Error Rate / Error Budget Rate
+      </div>
+    </div>
+
+    <div class="gauge-row">
+      <div class="gauge-box">
+        <div class="gauge-label">// BUDGET REMAINING</div>
+        <div class="gauge-val" style="color: var(--accent4);">73%</div>
+        <div class="gauge-bar-bg"><div class="gauge-bar-fill" style="width:73%; background: var(--accent4);"></div></div>
+      </div>
+      <div class="gauge-box">
+        <div class="gauge-label">// BURN RATE (30D)</div>
+        <div class="gauge-val" style="color: var(--accent5);">1.4×</div>
+        <div class="gauge-bar-bg"><div class="gauge-bar-fill" style="width:45%; background: var(--accent5);"></div></div>
+      </div>
+      <div class="gauge-box">
+        <div class="gauge-label">// AVAILABILITY (7D)</div>
+        <div class="gauge-val" style="color: var(--accent);">99.94%</div>
+        <div class="gauge-bar-bg"><div class="gauge-bar-fill" style="width:88%; background: var(--accent);"></div></div>
+      </div>
+      <div class="gauge-box">
+        <div class="gauge-label">// DAYS TO EXHAUST</div>
+        <div class="gauge-val" style="color: #a78bfa;">18d</div>
+        <div class="gauge-bar-bg"><div class="gauge-bar-fill" style="width:60%; background: #a78bfa;"></div></div>
+      </div>
+    </div>
+
+    <div class="concept-block">
+      <div class="concept-tag">POLICY</div>
+      <h2>Error Budget Policy</h2>
+      <p class="desc">What happens when your error budget is exhausted? Define this policy explicitly before you need it.</p>
+      <table class="tier-table">
+        <tr><th>BUDGET STATUS</th><th>ACTION</th><th>OWNER</th></tr>
+        <tr>
+          <td><span class="badge badge-green">&gt; 50% remaining</span></td>
+          <td>Deploy freely. Experiment. Take risks.</td>
+          <td>Dev team autonomy</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-yellow">25–50% remaining</span></td>
+          <td>Review deployment risk. Increase monitoring.</td>
+          <td>Joint SRE + Dev review</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-red">0–25% remaining</span></td>
+          <td>Freeze risky features. Focus on reliability work only.</td>
+          <td>SRE has veto power</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-red">Budget exhausted</span></td>
+          <td>Feature freeze. All engineering on reliability + postmortem.</td>
+          <td>Escalation to leadership</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="callout success">
+      <div class="callout-icon">✅</div>
+      <div class="callout-text">
+        <h4>The Magic of Error Budgets</h4>
+        <p>Error budgets remove the dev vs ops conflict. Dev wants to ship fast; SRE wants stability. With error budgets, both teams share the same goal: keep the budget healthy so deploys can continue. It's a shared incentive, not a standoff.</p>
+      </div>
+    </div>
+
+    <div class="concept-block">
+      <div class="concept-tag">BURN RATE</div>
+      <h2>Burn Rate Alerting</h2>
+      <p class="desc">Alert not just on SLO breach, but on the <em>rate</em> at which you're consuming your error budget. High burn rate = you'll exhaust budget soon even if you haven't breached yet.</p>
+      <div class="formula">
+        <span class="comment"># Burn Rate Windows (Google SRE recommendation)</span><br>
+        <span class="highlight">Fast Burn Alert  </span>: &gt;14× burn rate for 1h   → Page immediately<br>
+        <span class="highlight">Medium Burn Alert</span>: &gt;6×  burn rate for 6h   → Ticket + watch<br>
+        <span class="highlight">Slow Burn Alert  </span>: &gt;3×  burn rate for 72h  → Investigate<br>
+        <span class="comment"># A burn rate of 1 = exactly on track to exhaust in 30 days</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOIL -->
+  <div id="toil" class="section">
+    <div class="section-title">Toil Reduction</div>
+    <p class="section-sub">Toil is the operational work tied to running a production service that is manual, repetitive, automatable, reactive, and scales with traffic. SRE's mission is to eliminate it.</p>
+
+    <div class="concept-block">
+      <div class="concept-tag">DEFINITION</div>
+      <h2>What Qualifies as Toil?</h2>
+      <p class="desc">Not all operational work is toil. Toil has specific characteristics. If the work doesn't have all these properties, it may be valuable overhead, not toil.</p>
+      <div class="cards-grid">
+        <div class="card" style="--card-color: #ef4444;">
+          <div class="card-icon">🔁</div>
+          <h3>Manual</h3>
+          <p>Requires a human to do it. A script that runs manually but could run automatically is still toil.</p>
+        </div>
+        <div class="card" style="--card-color: #ef4444;">
+          <div class="card-icon">📈</div>
+          <h3>Grows with Traffic</h3>
+          <p>If your service doubles and the work doubles — that's toil. Engineering should scale sub-linearly.</p>
+        </div>
+        <div class="card" style="--card-color: #ef4444;">
+          <div class="card-icon">🔧</div>
+          <h3>Automatable</h3>
+          <p>A machine could do it. If you're doing something a script or system could handle, it's toil.</p>
+        </div>
+        <div class="card" style="--card-color: #ef4444;">
+          <div class="card-icon">📭</div>
+          <h3>No Enduring Value</h3>
+          <p>The work doesn't improve the service. You're back in the same state after doing it.</p>
+        </div>
+        <div class="card" style="--card-color: #ef4444;">
+          <div class="card-icon">⏰</div>
+          <h3>Reactive / Interrupt-driven</h3>
+          <p>You didn't plan for it — an alert fired, a ticket arrived, a user complained.</p>
+        </div>
+        <div class="card" style="--card-color: #ef4444;">
+          <div class="card-icon">😴</div>
+          <h3>Repetitive</h3>
+          <p>You've done this exact thing before and will do it again. Patterns = automation opportunities.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout danger">
+      <div class="callout-icon">🚨</div>
+      <div class="callout-text">
+        <h4>The 50% Rule</h4>
+        <p>SREs should spend no more than 50% of their time on toil. If toil exceeds 50%, escalate to engineering leadership — it means the team is in operational debt and cannot improve the system.</p>
+      </div>
+    </div>
+
+    <div class="concept-block">
+      <div class="concept-tag">STRATEGY</div>
+      <h2>Toil Reduction Approaches</h2>
+      <div class="runbook">
+        <div class="runbook-step">
+          <div class="runbook-step-content">
+            <h4>Identify and Measure Toil</h4>
+            <p>Track toil as a metric. Log every interrupt ticket, manual task, and alert that required human action. Categorize by type and frequency. What you don't measure, you can't reduce.</p>
+          </div>
+        </div>
+        <div class="runbook-step">
+          <div class="runbook-step-content">
+            <h4>Automate High-Frequency Tasks First</h4>
+            <p>Sort toil by frequency × effort. A task that takes 5 minutes but happens 20 times a day is worth more to automate than a 2-hour task that happens monthly.</p>
+          </div>
+        </div>
+        <div class="runbook-step">
+          <div class="runbook-step-content">
+            <h4>Fix Root Causes, Not Symptoms</h4>
+            <p>If an alert fires daily and someone restarts a service, the toil isn't the restart — it's the bug that causes the crash. Fix the software, not the on-call burden.</p>
+          </div>
+        </div>
+        <div class="runbook-step">
+          <div class="runbook-step-content">
+            <h4>Build Self-Healing Systems</h4>
+            <p>Use Kubernetes restartPolicy, circuit breakers, auto-scaling, and automated rollbacks. Aim for systems that detect their own failure and recover without human intervention.</p>
+          </div>
+        </div>
+        <div class="runbook-step">
+          <div class="runbook-step-content">
+            <h4>Toil Tax on Dev Teams</h4>
+            <p>Make the cost of toil visible to developers. If a new feature adds 10 hours/week of operational toil, that cost is charged back to the team's roadmap capacity.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MONITORING -->
+  <div id="monitoring" class="section">
+    <div class="section-title">Monitoring & Observability</div>
+    <p class="section-sub">You can't improve what you can't see. Monitoring tells you something is wrong; observability tells you why. Both are essential.</p>
+
+    <div class="cards-grid">
+      <div class="card" style="--card-color: var(--accent);">
+        <div class="card-icon">📊</div>
+        <h3>Metrics</h3>
+        <p>Numerical data aggregated over time. CPU, memory, request rate, error count. Low overhead, great for alerting and dashboards.</p>
+      </div>
+      <div class="card" style="--card-color: var(--accent2);">
+        <div class="card-icon">📝</div>
+        <h3>Logs</h3>
+        <p>Immutable timestamped records of events. Essential for debugging but expensive at scale. Structured logs (JSON) are critical.</p>
+      </div>
+      <div class="card" style="--card-color: var(--accent3);">
+        <div class="card-icon">🔍</div>
+        <h3>Traces</h3>
+        <p>End-to-end journey of a request across services. Identifies latency hotspots in distributed systems. Requires instrumentation.</p>
+      </div>
+      <div class="card" style="--card-color: var(--accent4);">
+        <div class="card-icon">🌡️</div>
+        <h3>Profiling</h3>
+        <p>Continuous analysis of CPU, memory, and goroutine usage. Pinpoints bottlenecks in code — not just infrastructure.</p>
+      </div>
+    </div>
+
+    <div class="concept-block">
+      <div class="concept-tag">GOOGLE SRE</div>
+      <h2>The Four Golden Signals</h2>
+      <p class="desc">If you can only monitor four things, monitor these. They cover the entire user experience of a service.</p>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="label">01 // LATENCY</div>
+          <div class="value">Time to serve requests. Track successes AND errors separately. A fast error is still bad.</div>
+        </div>
+        <div class="info-item">
+          <div class="label">02 // TRAFFIC</div>
+          <div class="value">Demand on your system. HTTP RPS, QPS, active connections, I/O rate. Your load baseline.</div>
+        </div>
+        <div class="info-item">
+          <div class="label">03 // ERRORS</div>
+          <div class="value">Rate of failed requests. HTTP 5xx, timeouts, wrong content. Explicit and implicit failures.</div>
+        </div>
+        <div class="info-item">
+          <div class="label">04 // SATURATION</div>
+          <div class="value">How "full" is your service? CPU, memory, queue depth. Often predictive of future failures.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-block">
+      <div class="concept-tag">USE METHOD</div>
+      <h2>USE Method (Resources)</h2>
+      <p class="desc">For every resource (CPU, disk, network), check three things:</p>
+      <div class="formula">
+        <span class="highlight">U</span>tilization  = % time resource is busy (high util = potential bottleneck)<br>
+        <span class="highlight">S</span>aturation   = queue depth or wait time when resource is overloaded<br>
+        <span class="highlight">E</span>rrors        = count of error events (ECC, disk errors, dropped packets)<br><br>
+        <span class="comment"># RED Method (Request-based services)</span><br>
+        <span class="green">R</span>ate    = requests per second<br>
+        <span class="green">E</span>rrors  = error rate of requests<br>
+        <span class="green">D</span>uration = latency distribution of requests
+      </div>
+    </div>
+
+    <div class="concept-block">
+      <div class="concept-tag">ALERTING</div>
+      <h2>Symptom-Based Alerting</h2>
+      <p class="desc">Alert on symptoms (user impact), not causes. Don't page on CPU usage — page on slow requests. Causes are for dashboards.</p>
+      <div class="callout warn">
+        <div class="callout-icon">⚠️</div>
+        <div class="callout-text">
+          <h4>Alert Fatigue is Real</h4>
+          <p>Every alert that pages an engineer must be actionable and urgent. Noisy alerts train engineers to ignore them. Review: Does this alert require immediate human action? If no, make it a ticket, not a page.</p>
+        </div>
+      </div>
+      <div class="formula">
+        <span class="comment"># Alert quality checklist</span><br>
+        ✅ Is the alert actionable? (what do I do?)<br>
+        ✅ Is it urgent? (must I act in &lt;15 minutes?)<br>
+        ✅ Is it about user impact? (symptom not cause)<br>
+        ✅ Would I page myself at 3am for this?<br>
+        ❌ CPU &gt; 80% → NOT a good alert (cause, not symptom)<br>
+        ✅ Error rate &gt; SLO burn rate → YES (user impact)
+      </div>
+    </div>
+  </div>
+
+  <!-- INCIDENTS -->
+  <div id="incidents" class="section">
+    <div class="section-title">Incident Management</div>
+    <p class="section-sub">When things go wrong — and they will — having a structured incident response process is the difference between a 5-minute fix and a 5-hour outage.</p>
+
+    <div class="concept-block">
+      <div class="concept-tag">LIFECYCLE</div>
+      <h2>Incident Response Lifecycle</h2>
+      <div class="pipeline">
+        <div class="pipeline-step">
+          <div class="step-icon">🔔</div>
+          <div class="step-label">Detect</div>
+          <div class="step-sub">Alert / user report</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-icon">🚨</div>
+          <div class="step-label">Triage</div>
+          <div class="step-sub">Severity, impact</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-icon">📢</div>
+          <div class="step-label">Communicate</div>
+          <div class="step-sub">Status page, comms</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-icon">🔍</div>
+          <div class="step-label">Diagnose</div>
+          <div class="step-sub">Root cause hunt</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-icon">🛠</div>
+          <div class="step-label">Mitigate</div>
+          <div class="step-sub">Restore service</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-icon">📋</div>
+          <div class="step-label">Postmortem</div>
+          <div class="step-sub">Learn & prevent</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-block">
+      <div class="concept-tag">SEVERITY</div>
+      <h2>Incident Severity Levels</h2>
+      <table class="tier-table">
+        <tr><th>SEV</th><th>DESCRIPTION</th><th>RESPONSE TIME</th><th>EXAMPLE</th></tr>
+        <tr>
+          <td><span class="badge badge-red">SEV-1</span></td>
+          <td>Critical: service down, data loss, security breach</td>
+          <td>Immediate (all hands)</td>
+          <td>Production DB down, payment API failing 100%</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-red">SEV-2</span></td>
+          <td>Major degradation: core feature impaired</td>
+          <td>&lt; 15 minutes</td>
+          <td>Checkout slow, 30% error rate on login</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-yellow">SEV-3</span></td>
+          <td>Minor degradation: non-critical feature affected</td>
+          <td>&lt; 1 hour</td>
+          <td>Reports delayed, non-critical API 5xx</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-blue">SEV-4</span></td>
+          <td>Low impact: minor bug, cosmetic issue</td>
+          <td>Next business day</td>
+          <td>Dashboard widget wrong, rare 404</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="concept-block">
+      <div class="concept-tag">ROLES</div>
+      <h2>Incident Command Structure</h2>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="label">INCIDENT COMMANDER</div>
+          <div class="value">Owns the response. Coordinates, delegates, communicates. Does NOT debug.</div>
+        </div>
+        <div class="info-item">
+          <div class="label">TECHNICAL LEAD</div>
+          <div class="value">Leads the technical investigation. Makes diagnostic and mitigation decisions.</div>
+        </div>
+        <div class="info-item">
+          <div class="label">COMMS LEAD</div>
+          <div class="value">Updates status page, notifies stakeholders, drafts customer communications.</div>
+        </div>
+        <div class="info-item">
+          <div class="label">SCRIBE</div>
+          <div class="value">Documents timeline, actions taken, decisions made in real-time. Essential for postmortem.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-block">
+      <div class="concept-tag">SAMPLE TIMELINE</div>
+      <h2>Anatomy of a Real Incident</h2>
+      <div class="timeline">
+        <div class="tl-item" style="--tl-color: var(--accent);">
+          <div class="tl-time">T+0:00</div>
+          <div class="tl-title">Alert fires — error rate SLO burn rate exceeded</div>
+          <div class="tl-desc">Automated alert: 6× burn rate detected. On-call engineer paged.</div>
+        </div>
+        <div class="tl-item" style="--tl-color: var(--accent5);">
+          <div class="tl-time">T+0:03</div>
+          <div class="tl-title">IC declares SEV-2, opens incident channel</div>
+          <div class="tl-desc">Incident Commander joins #incident-2024-1203. Team assembled.</div>
+        </div>
+        <div class="tl-item" style="--tl-color: var(--accent5);">
+          <div class="tl-time">T+0:08</div>
+          <div class="tl-title">Status page updated — investigating</div>
+          <div class="tl-desc">Comms lead posts: "We are investigating elevated error rates on the API."</div>
+        </div>
+        <div class="tl-item" style="--tl-color: var(--accent2);">
+          <div class="tl-time">T+0:15</div>
+          <div class="tl-title">Root cause identified — bad deploy 20 minutes ago</div>
+          <div class="tl-desc">Traces show NullPointerException in new cart service. Correlates with deploy at T-20.</div>
+        </div>
+        <div class="tl-item" style="--tl-color: var(--accent4);">
+          <div class="tl-time">T+0:22</div>
+          <div class="tl-title">Rollback initiated</div>
+          <div class="tl-desc">Previous version deployed. Error rate begins recovering.</div>
+        </div>
+        <div class="tl-item" style="--tl-color: var(--accent4);">
+          <div class="tl-time">T+0:28</div>
+          <div class="tl-title">Service restored — incident closed</div>
+          <div class="tl-desc">Error rate below SLO. Status page updated. Postmortem scheduled.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- POSTMORTEMS -->
+  <div id="postmortems" class="section">
+    <div class="section-title">Postmortems & Blamelessness</div>
+    <p class="section-sub">A postmortem is how organizations learn from failure. Done well, it transforms every incident into a system improvement. Done poorly, it creates fear and hides the truth.</p>
+
+    <div class="insight">
+      <p>"Failure is inevitable. Learning from failure is optional. A blameless postmortem makes learning systematic."</p>
+      <div class="attr">— Site Reliability Engineering, Google</div>
+    </div>
+
+    <div class="concept-block">
+      <div class="concept-tag">PRINCIPLE</div>
+      <h2>Blameless Culture</h2>
+      <p class="desc">Engineers take risks, make mistakes, and operate under incomplete information. Blame creates fear, which causes people to hide mistakes and avoid risky but valuable work. Blamelessness enables honest, systemic analysis.</p>
+      <div class="compare">
+        <div class="compare-col">
+          <h4>❌ Blame Culture</h4>
+          <ul>
+            <li>"Who deployed this?" (accusation)</li>
+            <li>Engineers hide near-misses</li>
+            <li>Root cause: "human error"</li>
+            <li>Fix: fire or punish person</li>
+            <li>Same incident recurs</li>
+            <li>Fear of on-call rotation</li>
+          </ul>
+        </div>
+        <div class="compare-col">
+          <h4>✅ Blameless Culture</h4>
+          <ul>
+            <li>"What conditions allowed this?" (system)</li>
+            <li>Engineers report near-misses openly</li>
+            <li>Root cause: system/process failure</li>
+            <li>Fix: eliminate the systemic gap</li>
+            <li>Failure doesn't repeat</li>
+            <li>On-call is supported, not feared</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-block">
+      <div class="concept-tag">STRUCTURE</div>
+      <h2>Postmortem Template</h2>
+      <div class="runbook">
+        <div class="runbook-step">
+          <div class="runbook-step-content">
+            <h4>Incident Summary</h4>
+            <p>What happened, when, and what was the user impact? Include duration, affected systems, and severity. Write for someone who wasn't there.</p>
+          </div>
+        </div>
+        <div class="runbook-step">
+          <div class="runbook-step-content">
+            <h4>Timeline</h4>
+            <p>Chronological record of events, detection, actions, and resolution. Include all decisions, including wrong ones. Precision matters — use exact timestamps.</p>
+          </div>
+        </div>
+        <div class="runbook-step">
+          <div class="runbook-step-content">
+            <h4>Root Cause Analysis (5 Whys)</h4>
+            <p>Keep asking "why" until you reach a systemic cause. "Service crashed" → Why? "OOM" → Why? "Memory leak" → Why? "No memory limit set" → Why? "No review step in deploy process." That's the real root cause.</p>
+          </div>
+        </div>
+        <div class="runbook-step">
+          <div class="runbook-step-content">
+            <h4>Contributing Factors</h4>
+            <p>What made the incident worse? Monitoring gaps, unclear runbooks, insufficient testing, lack of circuit breakers. These aren't excuses — they're the prevention roadmap.</p>
+          </div>
+        </div>
+        <div class="runbook-step">
+          <div class="runbook-step-content">
+            <h4>Action Items</h4>
+            <p>Specific, assigned, time-bound improvements. Not "improve monitoring" — but "Add SLO alert for payment service P99 latency by Dec 15 — Owner: @yashika." Track in Jira or equivalent.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout success">
+      <div class="callout-icon">⚡</div>
+      <div class="callout-text">
+        <h4>Good Postmortems Complete Action Items</h4>
+        <p>A postmortem with no follow-through is worse than no postmortem — it signals that learning is performative. Track action item completion rates. Aim for 80%+ closure within 30 days.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- CAPACITY PLANNING -->
+  <div id="capacity" class="section">
+    <div class="section-title">Capacity Planning</div>
+    <p class="section-sub">Capacity planning ensures you have enough resources to meet demand — without over-provisioning (waste) or under-provisioning (outages). It's engineering, not guesswork.</p>
+
+    <div class="concept-block">
+      <div class="concept-tag">PROCESS</div>
+      <h2>Capacity Planning Cycle</h2>
+      <div class="pipeline">
+        <div class="pipeline-step">
+          <div class="step-icon">📊</div>
+          <div class="step-label">Measure</div>
+          <div class="step-sub">Current usage</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-icon">📈</div>
+          <div class="step-label">Forecast</div>
+          <div class="step-sub">Growth model</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-icon">🧪</div>
+          <div class="step-label">Load Test</div>
+          <div class="step-sub">Find limits</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-icon">📐</div>
+          <div class="step-label">Provision</div>
+          <div class="step-sub">Right-size</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-icon">🔁</div>
+          <div class="step-label">Review</div>
+          <div class="step-sub">Quarterly cycle</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-block">
+      <div class="concept-tag">CONCEPTS</div>
+      <h2>Key Capacity Concepts</h2>
+      <div class="cards-grid">
+        <div class="card" style="--card-color: var(--accent);">
+          <div class="card-icon">🏔️</div>
+          <h3>Peak vs Sustained Load</h3>
+          <p>Always plan for peak load + safety margin (typically 20-30%). Sustained load is your average; peak is Black Friday, flash sales, viral events.</p>
+        </div>
+        <div class="card" style="--card-color: var(--accent3);">
+          <div class="card-icon">📏</div>
+          <h3>Headroom</h3>
+          <p>Never run at 100% utilization. Keep 20-30% headroom for unexpected spikes. Saturation at 80-85% is usually the practical ceiling.</p>
+        </div>
+        <div class="card" style="--card-color: var(--accent4);">
+          <div class="card-icon">📉</div>
+          <h3>Graceful Degradation</h3>
+          <p>When overloaded, reduce service quality rather than failing completely. Drop non-critical features, serve cached content, shed low-priority traffic.</p>
+        </div>
+        <div class="card" style="--card-color: var(--accent5);">
+          <div class="card-icon">⚡</div>
+          <h3>Autoscaling</h3>
+          <p>Horizontal Pod Autoscaler (Kubernetes), cloud ASG groups. Define scale-up triggers (CPU > 70%) and scale-down cool-down periods.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="formula">
+      <span class="comment"># Capacity headroom formula</span><br>
+      <span class="highlight">Required Capacity</span> = peak_demand × (1 + safety_margin)<br><br>
+      <span class="comment"># N+1 redundancy (standard)</span><br>
+      If you need N replicas to serve load, run <span class="green">N+1</span> — so 1 can fail without impact<br><br>
+      <span class="comment"># N+2 redundancy (HA)</span><br>
+      If you need N replicas to serve load, run <span class="green">N+2</span> — so 2 can fail simultaneously
+    </div>
+  </div>
+
+  <!-- RELEASE ENGINEERING -->
+  <div id="release" class="section">
+    <div class="section-title">Release Engineering</div>
+    <p class="section-sub">Safe, reliable software delivery. Release engineering builds the infrastructure and practices that let teams ship fast without sacrificing reliability.</p>
+
+    <div class="concept-block">
+      <div class="concept-tag">DEPLOYMENT STRATEGIES</div>
+      <h2>Progressive Deployment Models</h2>
+      <div class="cards-grid">
+        <div class="card" style="--card-color: var(--accent);">
+          <div class="card-icon">🔵</div>
+          <h3>Blue/Green</h3>
+          <p>Two identical environments. Switch traffic to green (new), keep blue (old) on standby for instant rollback. Zero-downtime cutover.</p>
+        </div>
+        <div class="card" style="--card-color: var(--accent4);">
+          <div class="card-icon">🐦</div>
+          <h3>Canary</h3>
+          <p>Route small % of traffic to new version first (1% → 5% → 25% → 100%). Monitor SLIs at each stage. Limit blast radius of bad deploys.</p>
+        </div>
+        <div class="card" style="--card-color: var(--accent3);">
+          <div class="card-icon">🔄</div>
+          <h3>Rolling</h3>
+          <p>Gradually replace old instances with new ones. Kubernetes default. Mix of versions temporarily. No idle infrastructure cost.</p>
+        </div>
+        <div class="card" style="--card-color: var(--accent5);">
+          <div class="card-icon">🚩</div>
+          <h3>Feature Flags</h3>
+          <p>Deploy code dark, enable at runtime per user/region/% of traffic. Decouple deploy from release. Instant kill switch without rollback.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-block">
+      <div class="concept-tag">CI/CD</div>
+      <h2>Continuous Delivery Pipeline</h2>
+      <div class="pipeline">
+        <div class="pipeline-step">
+          <div class="step-icon">💾</div>
+          <div class="step-label">Code</div>
+          <div class="step-sub">Git commit</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-icon">🏗️</div>
+          <div class="step-label">Build</div>
+          <div class="step-sub">Compile + package</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-icon">🧪</div>
+          <div class="step-label">Test</div>
+          <div class="step-sub">Unit + Integration</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-icon">🔒</div>
+          <div class="step-label">Security</div>
+          <div class="step-sub">SAST + deps scan</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-icon">🚀</div>
+          <div class="step-label">Deploy</div>
+          <div class="step-sub">Canary → Prod</div>
+        </div>
+        <div class="pipeline-arrow">→</div>
+        <div class="pipeline-step">
+          <div class="step-icon">📡</div>
+          <div class="step-label">Monitor</div>
+          <div class="step-sub">SLI watch</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout success">
+      <div class="callout-icon">🔑</div>
+      <div class="callout-text">
+        <h4>Automated Rollback</h4>
+        <p>The most important safety net: if SLI degrades after a deploy, automatically roll back without human intervention. Define your automated rollback triggers: error rate + 2 standard deviations, or P99 latency exceeds SLO threshold.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ON-CALL -->
+  <div id="oncall" class="section">
+    <div class="section-title">On-Call & Operational Excellence</div>
+    <p class="section-sub">On-call is a responsibility, not a punishment. When designed well, it's sustainable and empowering. When designed poorly, it leads to burnout and team attrition.</p>
+
+    <div class="concept-block">
+      <div class="concept-tag">PRINCIPLES</div>
+      <h2>Healthy On-Call Design</h2>
+      <div class="cards-grid">
+        <div class="card" style="--card-color: var(--accent);">
+          <div class="card-icon">😴</div>
+          <h3>Sleep Protection</h3>
+          <p>No more than 2 significant alerts per 12-hour on-call shift. Waking an engineer costs them the next day's productivity. Protect rest.</p>
+        </div>
+        <div class="card" style="--card-color: var(--accent4);">
+          <div class="card-icon">🔁</div>
+          <h3>Rotation Cadence</h3>
+          <p>Rotate frequently enough that no one carries sustained burden. 1-week rotations are common. Handoff must be explicit and documented.</p>
+        </div>
+        <div class="card" style="--card-color: var(--accent3);">
+          <div class="card-icon">📚</div>
+          <h3>Runbooks for Everything</h3>
+          <p>Every alert that can page must have a runbook. "Alert fires → go here → do this → escalate if X." No tribal knowledge, no mystery.</p>
+        </div>
+        <div class="card" style="--card-color: var(--accent2);">
+          <div class="card-icon">🤝</div>
+          <h3>Escalation Paths</h3>
+          <p>Clear escalation chains. Who do you call if you can't resolve in 15 min? Who owns the payment service? No ambiguity under pressure.</p>
+        </div>
+        <div class="card" style="--card-color: var(--accent5);">
+          <div class="card-icon">💰</div>
+          <h3>On-Call Compensation</h3>
+          <p>On-call work has cost. Compensate engineers fairly — time off in lieu, financial compensation, or reduced sprint capacity for on-call weeks.</p>
+        </div>
+        <div class="card" style="--card-color: #34d399;">
+          <div class="card-icon">🌱</div>
+          <h3>Continuous Improvement</h3>
+          <p>Weekly on-call review: which alerts fired most? Which runbooks were unclear? Each review should produce at least one improvement action.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="formula">
+      <span class="comment"># On-call health check metrics to track weekly</span><br>
+      <span class="highlight">Pages per shift    </span>: target &lt; 5 per 12hr shift<br>
+      <span class="highlight">Actionable alerts  </span>: target &gt; 90% of pages are actionable<br>
+      <span class="highlight">MTTD               </span>: Mean Time To Detect<br>
+      <span class="highlight">MTTA               </span>: Mean Time To Acknowledge (&lt;5 min target)<br>
+      <span class="highlight">MTTR               </span>: Mean Time To Restore (&lt;30 min for SEV-2)<br>
+      <span class="highlight">Toil ratio         </span>: operational / total work (&lt;50% target)
+    </div>
+  </div>
+
+  <!-- RESILIENCE ENGINEERING -->
+  <div id="resilience" class="section">
+    <div class="section-title">Resilience Engineering</div>
+    <p class="section-sub">Building systems that absorb failure gracefully. Resilience isn't about preventing failure — it's about designing systems that remain functional when failure occurs.</p>
+
+    <div class="concept-block">
+      <div class="concept-tag">CHAOS ENGINEERING</div>
+      <h2>Break Things on Purpose</h2>
+      <p class="desc">Netflix's chaos monkey popularized intentional failure injection. You learn more about your system by deliberately breaking it in a controlled way than by waiting for real failures.</p>
+      <div class="runbook">
+        <div class="runbook-step">
+          <div class="runbook-step-content">
+            <h4>Define Steady State</h4>
+            <p>What does "normal" look like? Define measurable output metrics (conversion rate, p99 latency). Chaos experiments measure deviation from this baseline.</p>
+          </div>
+        </div>
+        <div class="runbook-step">
+          <div class="runbook-step-content">
+            <h4>Form a Hypothesis</h4>
+            <p>"If we terminate one Kubernetes pod, the service will recover within 30 seconds with no user-visible errors." Be specific about the failure and expected behavior.</p>
+          </div>
+        </div>
+        <div class="runbook-step">
+          <div class="runbook-step-content">
+            <h4>Run in Staging First</h4>
+            <p>Never run chaos experiments in production until you're confident. Build confidence in lower environments, then graduate to production during business hours.</p>
+          </div>
+        </div>
+        <div class="runbook-step">
+          <div class="runbook-step-content">
+            <h4>Minimize Blast Radius</h4>
+            <p>Start with the smallest possible experiment. Kill one pod, not the whole cluster. Affect 1% of users, not 100%. Have an abort button ready.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-block">
+      <div class="concept-tag">PATTERNS</div>
+      <h2>Resilience Design Patterns</h2>
+      <div class="cards-grid">
+        <div class="card" style="--card-color: var(--accent);">
+          <div class="card-icon">⚡</div>
+          <h3>Circuit Breaker</h3>
+          <p>Stop calling a failing service. After N failures, "open" the circuit and return fast errors instead of waiting. Prevents cascade failures.</p>
+        </div>
+        <div class="card" style="--card-color: var(--accent2);">
+          <div class="card-icon">🔄</div>
+          <h3>Retry with Backoff</h3>
+          <p>Retry transient failures. But use exponential backoff + jitter to avoid thundering herd. Limit max retries to prevent amplifying load.</p>
+        </div>
+        <div class="card" style="--card-color: var(--accent3);">
+          <div class="card-icon">🧱</div>
+          <h3>Bulkhead</h3>
+          <p>Isolate failure domains. Give each service its own thread pool. One slow downstream can't exhaust threads for the whole system.</p>
+        </div>
+        <div class="card" style="--card-color: var(--accent4);">
+          <div class="card-icon">💾</div>
+          <h3>Fallback / Cache</h3>
+          <p>When a service fails, return cached data or a degraded response. Stale content is better than an error for most use cases.</p>
+        </div>
+        <div class="card" style="--card-color: var(--accent5);">
+          <div class="card-icon">⏱️</div>
+          <h3>Timeout</h3>
+          <p>Every external call must have a timeout. Never wait forever. Set timeouts based on SLO requirements, not optimism.</p>
+        </div>
+        <div class="card" style="--card-color: #34d399;">
+          <div class="card-icon">🌊</div>
+          <h3>Rate Limiting</h3>
+          <p>Protect your service from being overwhelmed. Token bucket, leaky bucket algorithms. Differentiate by client/endpoint priority.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-block">
+      <div class="concept-tag">AVAILABILITY</div>
+      <h2>Availability Patterns</h2>
+      <div class="formula">
+        <span class="comment"># Multi-region active-active</span><br>
+        A = 1 - (1-A₁) × (1-A₂)<br>
+        <span class="comment"># If each region is 99.9%, combined = 99.9999%</span><br><br>
+        <span class="comment"># RTO and RPO (disaster recovery)</span><br>
+        <span class="highlight">RTO</span> (Recovery Time Objective)  = max acceptable downtime<br>
+        <span class="highlight">RPO</span> (Recovery Point Objective) = max acceptable data loss<br>
+        <span class="comment"># Shorter RTO/RPO = more expensive architecture</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- CULTURE -->
+  <div id="culture" class="section">
+    <div class="section-title">SRE Culture & Organization</div>
+    <p class="section-sub">The tools and processes of SRE only work within the right cultural and organizational context. Culture eats strategy for breakfast — and it eats SRE tooling for lunch.</p>
+
+    <div class="concept-block">
+      <div class="concept-tag">ENGAGEMENT MODELS</div>
+      <h2>How SRE Teams Work with Dev Teams</h2>
+      <table class="tier-table">
+        <tr><th>MODEL</th><th>DESCRIPTION</th><th>BEST FOR</th><th>TRADEOFF</th></tr>
+        <tr>
+          <td><span class="badge badge-blue">Embedded</span></td>
+          <td>SREs embedded within product teams</td>
+          <td>Rapidly scaling products</td>
+          <td>Risk of "going native" — losing SRE rigor</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-green">Consulting</span></td>
+          <td>Central SRE team provides guidance</td>
+          <td>Platform + mature products</td>
+          <td>Less context; harder to enforce</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-yellow">Hybrid</span></td>
+          <td>Central team + product SRE rotations</td>
+          <td>Large organizations</td>
+          <td>Coordination overhead</td>
+        </tr>
+        <tr>
+          <td><span class="badge badge-blue">CRE</span></td>
+          <td>Customer Reliability Engineering (external SRE support)</td>
+          <td>Cloud providers, Tier 1 customers</td>
+          <td>Expensive, high-touch</td>
+        </tr>
+      </table>
+    </div>
+
+    <div class="concept-block">
+      <div class="concept-tag">PRINCIPLES</div>
+      <h2>The SRE Mindset</h2>
+      <div class="cards-grid">
+        <div class="card" style="--card-color: var(--accent3);">
+          <div class="card-icon">🎲</div>
+          <h3>Embrace Risk</h3>
+          <p>100% reliability is impossible and kills velocity. Quantify acceptable risk. Not all services need five nines — match reliability to user need.</p>
+        </div>
+        <div class="card" style="--card-color: var(--accent);">
+          <div class="card-icon">🏛️</div>
+          <h3>Systems Thinking</h3>
+          <p>Incidents are system failures, not individual failures. Design systems so individual mistakes don't cascade into outages.</p>
+        </div>
+        <div class="card" style="--card-color: var(--accent4);">
+          <div class="card-icon">📐</div>
+          <h3>Simplicity</h3>
+          <p>Complexity is the enemy of reliability. Every component that can fail will fail. Prefer boring, simple technology over clever, complex solutions.</p>
+        </div>
+        <div class="card" style="--card-color: var(--accent2);">
+          <div class="card-icon">🔭</div>
+          <h3>Psychological Safety</h3>
+          <p>Teams that feel safe to admit mistakes, ask questions, and try new things build better systems. SRE leadership must model this behavior.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="concept-block">
+      <div class="concept-tag">CAREER</div>
+      <h2>SRE Skills Taxonomy</h2>
+      <div class="tags">
+        <span class="tag" style="border-color: rgba(0,212,255,0.4); color: var(--accent); background: rgba(0,212,255,0.07);">Linux Internals</span>
+        <span class="tag" style="border-color: rgba(0,212,255,0.4); color: var(--accent); background: rgba(0,212,255,0.07);">Kubernetes</span>
+        <span class="tag" style="border-color: rgba(0,212,255,0.4); color: var(--accent); background: rgba(0,212,255,0.07);">Prometheus / Grafana</span>
+        <span class="tag" style="border-color: rgba(124,58,237,0.4); color: #a78bfa; background: rgba(124,58,237,0.07);">Python / Go / Bash</span>
+        <span class="tag" style="border-color: rgba(124,58,237,0.4); color: #a78bfa; background: rgba(124,58,237,0.07);">Terraform / IaC</span>
+        <span class="tag" style="border-color: rgba(16,185,129,0.4); color: var(--accent4); background: rgba(16,185,129,0.07);">Incident Command</span>
+        <span class="tag" style="border-color: rgba(16,185,129,0.4); color: var(--accent4); background: rgba(16,185,129,0.07);">SLO Design</span>
+        <span class="tag" style="border-color: rgba(16,185,129,0.4); color: var(--accent4); background: rgba(16,185,129,0.07);">Postmortem Facilitation</span>
+        <span class="tag" style="border-color: rgba(245,158,11,0.4); color: var(--accent5); background: rgba(245,158,11,0.07);">Distributed Systems</span>
+        <span class="tag" style="border-color: rgba(245,158,11,0.4); color: var(--accent5); background: rgba(245,158,11,0.07);">Networking (TCP/DNS/HTTP)</span>
+        <span class="tag" style="border-color: rgba(245,158,11,0.4); color: var(--accent5); background: rgba(245,158,11,0.07);">Observability Stack</span>
+        <span class="tag" style="border-color: rgba(255,107,53,0.4); color: var(--accent2); background: rgba(255,107,53,0.07);">Chaos Engineering</span>
+        <span class="tag" style="border-color: rgba(255,107,53,0.4); color: var(--accent2); background: rgba(255,107,53,0.07);">Load Testing</span>
+        <span class="tag" style="border-color: rgba(255,107,53,0.4); color: var(--accent2); background: rgba(255,107,53,0.07);">Security Fundamentals</span>
+        <span class="tag" style="border-color: rgba(0,212,255,0.4); color: var(--accent); background: rgba(0,212,255,0.07);">CI/CD Pipelines</span>
+        <span class="tag" style="border-color: rgba(0,212,255,0.4); color: var(--accent); background: rgba(0,212,255,0.07);">Service Mesh (Istio)</span>
+        <span class="tag" style="border-color: rgba(124,58,237,0.4); color: #a78bfa; background: rgba(124,58,237,0.07);">Statistical Analysis</span>
+        <span class="tag" style="border-color: rgba(16,185,129,0.4); color: var(--accent4); background: rgba(16,185,129,0.07);">Technical Communication</span>
+      </div>
+    </div>
+
+    <div class="insight">
+      <p>"The goal of SRE is not to prevent all failures. It is to prevent all failures from being surprising. Surprises are expensive; expected failures are managed."</p>
+      <div class="attr">— adapted from Google SRE</div>
+    </div>
+
+    <div class="callout success">
+      <div class="callout-icon">🚀</div>
+      <div class="callout-text">
+        <h4>Where to Go Next</h4>
+        <p>Read the Google SRE Book (free at sre.google/books). Get hands-on with Prometheus + Grafana. Build a chaos engineering experiment on a non-prod service. Write your first SLO. Run a blameless postmortem. The practice of SRE is learned by doing.</p>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+  function show(id) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.querySelectorAll('.pill').forEach(p => p.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    event.target.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+</script>
+</body>
+</html>

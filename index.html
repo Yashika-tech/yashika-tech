@@ -1,0 +1,769 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yashika Paul Mukhopadhyay — Engineering Leader</title>
+<meta name="description" content="Engineering Manager, SRE & DevOps Leader, Writer. 15+ years building reliable systems and high-performance teams.">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --ink: #0e0e0e;
+    --paper: #f5f0e8;
+    --cream: #ede8dc;
+    --accent: #c8392b;
+    --accent2: #2563a8;
+    --gold: #b5882a;
+    --muted: #7a7060;
+    --border: #d4cec2;
+    --serif: 'Playfair Display', Georgia, serif;
+    --sans: 'DM Sans', sans-serif;
+    --mono: 'DM Mono', monospace;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 1000;
+    opacity: 0.5;
+  }
+
+  /* MASTHEAD / HEADER */
+  .masthead {
+    border-bottom: 2px solid var(--ink);
+    padding: 0 60px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    background: var(--paper);
+    z-index: 100;
+  }
+
+  .masthead-logo {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    font-weight: 700;
+    letter-spacing: -0.5px;
+    text-decoration: none;
+    color: var(--ink);
+  }
+
+  .masthead-logo span { color: var(--accent); }
+
+  .masthead-nav {
+    display: flex;
+    gap: 32px;
+    list-style: none;
+  }
+
+  .masthead-nav a {
+    font-size: 0.8rem;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--ink);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+
+  .masthead-nav a:hover { color: var(--accent); }
+
+  /* HERO — editorial split */
+  .hero {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    min-height: calc(100vh - 64px);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .hero-left {
+    padding: 80px 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    border-right: 2px solid var(--ink);
+    position: relative;
+    animation: slideLeft 0.8s ease both;
+  }
+
+  .hero-edition {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 32px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .hero-edition::before {
+    content: '';
+    display: block;
+    width: 40px;
+    height: 1px;
+    background: var(--muted);
+  }
+
+  .hero-name {
+    font-family: var(--serif);
+    font-size: clamp(3rem, 5vw, 5.5rem);
+    font-weight: 900;
+    line-height: 0.95;
+    margin-bottom: 32px;
+    letter-spacing: -2px;
+  }
+
+  .hero-name .line2 {
+    color: var(--accent);
+    display: block;
+  }
+
+  .hero-desc {
+    font-size: 1.05rem;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 420px;
+    margin-bottom: 48px;
+    border-left: 3px solid var(--accent);
+    padding-left: 20px;
+  }
+
+  .hero-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 48px;
+  }
+
+  .tag {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    padding: 6px 14px;
+    border: 1.5px solid var(--ink);
+    border-radius: 2px;
+    letter-spacing: 0.5px;
+  }
+
+  .tag.filled { background: var(--ink); color: var(--paper); }
+  .tag.accent-tag { background: var(--accent); color: white; border-color: var(--accent); }
+
+  .hero-links {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 14px 28px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    text-decoration: none;
+    border: 2px solid var(--ink);
+    transition: all 0.2s;
+    cursor: pointer;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--sans);
+  }
+
+  .btn:hover { background: var(--ink); color: var(--paper); }
+  .btn.primary { background: var(--ink); color: var(--paper); }
+  .btn.primary:hover { background: var(--accent); border-color: var(--accent); color: white; }
+  .btn.red { background: var(--accent); color: white; border-color: var(--accent); }
+  .btn.red:hover { background: #a52d21; border-color: #a52d21; }
+
+  /* HERO RIGHT — feature card stack */
+  .hero-right {
+    padding: 80px 60px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 2px;
+    animation: slideRight 0.8s ease both;
+  }
+
+  .feature-card {
+    border: 1px solid var(--border);
+    padding: 28px 32px;
+    display: flex;
+    align-items: flex-start;
+    gap: 20px;
+    background: var(--cream);
+    transition: all 0.25s;
+    text-decoration: none;
+    color: inherit;
+    border-radius: 4px;
+    margin-bottom: 12px;
+  }
+
+  .feature-card:hover {
+    background: var(--ink);
+    color: var(--paper);
+    border-color: var(--ink);
+    transform: translateX(6px);
+  }
+
+  .feature-card:hover .fc-label { color: var(--accent); }
+  .feature-card:hover .fc-arrow { opacity: 1; }
+
+  .fc-icon {
+    font-size: 2rem;
+    flex-shrink: 0;
+    width: 48px;
+    text-align: center;
+  }
+
+  .fc-body { flex: 1; }
+
+  .fc-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .fc-title {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+
+  .fc-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.5;
+  }
+
+  .feature-card:hover .fc-desc { color: #ccc; }
+
+  .fc-arrow {
+    font-size: 1.2rem;
+    opacity: 0.3;
+    transition: opacity 0.2s;
+    align-self: center;
+  }
+
+  /* DIVIDER / PULL QUOTE STRIP */
+  .pull-strip {
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+    padding: 28px 60px;
+    display: flex;
+    align-items: center;
+    gap: 40px;
+    background: var(--ink);
+    color: var(--paper);
+    overflow: hidden;
+  }
+
+  .pull-strip-quote {
+    font-family: var(--serif);
+    font-size: 1.25rem;
+    font-style: italic;
+    flex: 1;
+    line-height: 1.5;
+  }
+
+  .pull-strip-meta {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: #888;
+    white-space: nowrap;
+  }
+
+  /* ABOUT SECTION */
+  .about {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .about-main {
+    padding: 80px 60px;
+    border-right: 2px solid var(--ink);
+  }
+
+  .section-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 24px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .section-label::after {
+    content: '';
+    display: block;
+    height: 1px;
+    width: 60px;
+    background: var(--muted);
+  }
+
+  .about-heading {
+    font-family: var(--serif);
+    font-size: 2.4rem;
+    font-weight: 900;
+    line-height: 1.1;
+    margin-bottom: 28px;
+    letter-spacing: -1px;
+  }
+
+  .about-text {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.85;
+    margin-bottom: 20px;
+  }
+
+  .about-text strong { color: var(--ink); }
+
+  .about-sidebar {
+    padding: 60px 40px;
+  }
+
+  .stat-block {
+    padding: 24px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .stat-block:last-child { border-bottom: none; }
+
+  .stat-num {
+    font-family: var(--serif);
+    font-size: 3rem;
+    font-weight: 900;
+    line-height: 1;
+    color: var(--accent);
+    margin-bottom: 6px;
+  }
+
+  .stat-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* CONTENT SECTION */
+  .content-section {
+    border-bottom: 2px solid var(--ink);
+    padding: 80px 60px;
+  }
+
+  .content-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    margin-top: 40px;
+  }
+
+  .content-card {
+    background: var(--paper);
+    padding: 32px 28px;
+    text-decoration: none;
+    color: inherit;
+    transition: background 0.2s;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .content-card:hover { background: var(--cream); }
+
+  .cc-type {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .cc-type::before {
+    content: '';
+    width: 20px;
+    height: 2px;
+    background: var(--accent);
+  }
+
+  .cc-title {
+    font-family: var(--serif);
+    font-size: 1.15rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 12px;
+  }
+
+  .cc-desc {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.6;
+    flex: 1;
+  }
+
+  .cc-footer {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 1px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+  }
+
+  /* SPEAKING / LINKS STRIP */
+  .links-strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .link-tile {
+    padding: 40px;
+    border-right: 1px solid var(--border);
+    text-decoration: none;
+    color: var(--ink);
+    transition: background 0.2s;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .link-tile:last-child { border-right: none; }
+  .link-tile:hover { background: var(--ink); color: var(--paper); }
+  .link-tile:hover .lt-arrow { color: var(--accent); }
+
+  .lt-icon { font-size: 1.8rem; }
+  .lt-label {
+    font-family: var(--mono);
+    font-size: 0.65rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .link-tile:hover .lt-label { color: #888; }
+
+  .lt-title {
+    font-family: var(--serif);
+    font-size: 1.1rem;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+
+  .lt-arrow { font-size: 1rem; margin-top: auto; }
+
+  /* FOOTER */
+  .footer {
+    padding: 40px 60px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-top: 2px solid var(--ink);
+  }
+
+  .footer-name {
+    font-family: var(--serif);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .footer-copy {
+    font-family: var(--mono);
+    font-size: 0.7rem;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .footer-links {
+    display: flex;
+    gap: 24px;
+  }
+
+  .footer-links a {
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-decoration: none;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    transition: color 0.2s;
+  }
+
+  .footer-links a:hover { color: var(--accent); }
+
+  /* ANIMATIONS */
+  @keyframes slideLeft {
+    from { opacity: 0; transform: translateX(-30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes slideRight {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .about { animation: fadeUp 0.8s ease 0.2s both; }
+  .content-section { animation: fadeUp 0.8s ease 0.3s both; }
+
+  /* RESPONSIVE */
+  @media (max-width: 900px) {
+    .masthead { padding: 0 24px; }
+    .masthead-nav { display: none; }
+    .hero { grid-template-columns: 1fr; }
+    .hero-left { padding: 60px 24px; border-right: none; border-bottom: 2px solid var(--ink); }
+    .hero-right { padding: 40px 24px; }
+    .about { grid-template-columns: 1fr; }
+    .about-main { padding: 60px 24px; border-right: none; border-bottom: 1px solid var(--border); }
+    .about-sidebar { padding: 40px 24px; display: flex; gap: 32px; flex-wrap: wrap; }
+    .content-section { padding: 60px 24px; }
+    .content-grid { grid-template-columns: 1fr; }
+    .links-strip { grid-template-columns: 1fr 1fr; }
+    .link-tile { padding: 28px 24px; }
+    .pull-strip { padding: 24px; flex-direction: column; gap: 16px; }
+    .footer { padding: 32px 24px; flex-direction: column; gap: 16px; text-align: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- MASTHEAD -->
+<header class="masthead">
+  <a href="index.html" class="masthead-logo">Yashika <span>Speaks</span></a>
+  <nav>
+    <ul class="masthead-nav">
+      <li><a href="#about">About</a></li>
+      <li><a href="#content">Writing</a></li>
+      <li><a href="sre-fundamentals.html">SRE Guide</a></li>
+      <li><a href="https://substack.com" target="_blank">Substack ↗</a></li>
+      <li><a href="https://linkedin.com" target="_blank">LinkedIn ↗</a></li>
+    </ul>
+  </nav>
+</header>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <div class="hero-edition">Engineering Leadership & SRE</div>
+    <h1 class="hero-name">
+      Yashika<br>
+      <span class="line2">Paul M.</span>
+    </h1>
+    <p class="hero-desc">Engineering Manager at Amadeus Labs · 15+ years in DevOps & SRE leadership · Building reliable systems, resilient teams, and clear thinking about complex problems.</p>
+    <div class="hero-tags">
+      <span class="tag filled">SRE</span>
+      <span class="tag accent-tag">DevOps</span>
+      <span class="tag">Cloud Migration</span>
+      <span class="tag">Engineering Manager</span>
+      <span class="tag">Azure · Terraform</span>
+      <span class="tag">Bengaluru</span>
+    </div>
+    <div class="hero-links">
+      <a href="sre-fundamentals.html" class="btn primary">📡 SRE Guide →</a>
+      <a href="https://substack.com" target="_blank" class="btn">Substack ↗</a>
+      <a href="https://linkedin.com" target="_blank" class="btn">LinkedIn ↗</a>
+    </div>
+  </div>
+
+  <div class="hero-right">
+    <a href="sre-fundamentals.html" class="feature-card">
+      <div class="fc-icon">📡</div>
+      <div class="fc-body">
+        <div class="fc-label">Deep Dive · SRE</div>
+        <div class="fc-title">SRE Fundamentals — Complete Guide</div>
+        <div class="fc-desc">12 topics covering SLIs, SLOs, error budgets, toil, incident management, postmortems, and resilience engineering.</div>
+      </div>
+      <div class="fc-arrow">→</div>
+    </a>
+
+    <a href="#" class="feature-card">
+      <div class="fc-icon">🔄</div>
+      <div class="fc-body">
+        <div class="fc-label">Article · GitOps</div>
+        <div class="fc-title">GitOps Adoption: The Engineering Manager's Perspective</div>
+        <div class="fc-desc">How to lead GitOps transformation across teams — ArgoCD workflows, change management, and rollout strategy.</div>
+      </div>
+      <div class="fc-arrow">→</div>
+    </a>
+
+    <a href="#" class="feature-card">
+      <div class="fc-icon">🚀</div>
+      <div class="fc-body">
+        <div class="fc-label">Career · Leadership</div>
+        <div class="fc-title">SRE to Engineering Manager: The Transition</div>
+        <div class="fc-desc">What changes, what stays the same, and what no one tells you about moving from IC to EM in a reliability-focused org.</div>
+      </div>
+      <div class="fc-arrow">→</div>
+    </a>
+
+    <a href="#" class="feature-card">
+      <div class="fc-icon">📊</div>
+      <div class="fc-body">
+        <div class="fc-label">Technical · Kafka</div>
+        <div class="fc-title">Kafka Consumer Lag Alerting with Prometheus & Grafana</div>
+        <div class="fc-desc">Adaptive, multi-signal alerting strategy. Building alerts that actually tell you something meaningful.</div>
+      </div>
+      <div class="fc-arrow">→</div>
+    </a>
+  </div>
+</section>
+
+<!-- PULL QUOTE -->
+<div class="pull-strip">
+  <div class="pull-strip-quote">"The goal of SRE is not to prevent all failures — it is to prevent all failures from being surprising."</div>
+  <div class="pull-strip-meta">Yashika Speaks · Est. 2024</div>
+</div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <div class="about-main">
+    <div class="section-label">About</div>
+    <h2 class="about-heading">Engineering at the intersection of reliability & leadership.</h2>
+    <p class="about-text">I'm an <strong>Engineering Manager at Amadeus Labs, Bengaluru</strong>, leading a team of 20+ engineers across DevOps and SRE disciplines. My work spans product ownership, a resiliency initiative, and a cloud migration project — translating technical complexity into organisational clarity.</p>
+    <p class="about-text">With over <strong>15 years in DevOps and SRE leadership</strong> — including a long tenure at Oracle — I've built and scaled systems that run when it matters most. My current technical focus is on Azure, Terraform, Bicep, and building cloud-native resilience patterns that hold under pressure.</p>
+    <p class="about-text">I write on <strong>Substack</strong> and <strong>LinkedIn</strong> about SRE, engineering leadership, GitOps, and the quieter skills that high-performing teams actually run on — communication, emotional intelligence, strategic clarity. This site is where it all lives together.</p>
+    <br>
+    <a href="https://substack.com" class="btn" target="_blank">Read on Substack ↗</a>
+  </div>
+  <div class="about-sidebar">
+    <div class="stat-block">
+      <div class="stat-num">15+</div>
+      <div class="stat-label">Years in DevOps & SRE leadership</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-num">20+</div>
+      <div class="stat-label">Engineers in current team</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-num">3</div>
+      <div class="stat-label">Active initiatives: Resiliency, Cloud Migration, Product</div>
+    </div>
+    <div class="stat-block">
+      <div class="stat-num">∞</div>
+      <div class="stat-label">Articles, guides & ideas still in progress</div>
+    </div>
+  </div>
+</section>
+
+<!-- CONTENT -->
+<section class="content-section" id="content">
+  <div class="section-label">Writing & Resources</div>
+  <h2 style="font-family: var(--serif); font-size: 2rem; font-weight: 900; letter-spacing: -1px;">Featured pieces</h2>
+  <div class="content-grid">
+    <a href="sre-fundamentals.html" class="content-card">
+      <div class="cc-type">SRE · Guide</div>
+      <div class="cc-title">SRE Fundamentals — The Complete Knowledge Map</div>
+      <div class="cc-desc">12 interactive sections covering every foundational SRE concept — SLOs, error budgets, toil, incidents, postmortems, chaos engineering, and culture. Built for engineers who run systems that matter.</div>
+      <div class="cc-footer">
+        <span>50+ Concepts</span>
+        <span>Read →</span>
+      </div>
+    </a>
+
+    <a href="#" class="content-card">
+      <div class="cc-type">GitOps · Leadership</div>
+      <div class="cc-title">GitOps Adoption for Engineering Managers</div>
+      <div class="cc-desc">A practitioner's guide to leading GitOps transformation — covering ArgoCD workflow design, team enablement strategy, and the change management no one talks about.</div>
+      <div class="cc-footer">
+        <span>LinkedIn Article</span>
+        <span>Read →</span>
+      </div>
+    </a>
+
+    <a href="#" class="content-card">
+      <div class="cc-type">Career · Transition</div>
+      <div class="cc-title">From SRE to Engineering Manager</div>
+      <div class="cc-desc">The mental models that transfer, the ones that don't, and what the first 90 days of people leadership in an SRE context actually feel like. Published on Substack.</div>
+      <div class="cc-footer">
+        <span>Substack</span>
+        <span>Read →</span>
+      </div>
+    </a>
+  </div>
+</section>
+
+<!-- LINKS STRIP -->
+<div class="links-strip">
+  <a href="https://substack.com" target="_blank" class="link-tile">
+    <div class="lt-icon">✍️</div>
+    <div class="lt-label">Newsletter</div>
+    <div class="lt-title">Yashika Speaks on Substack</div>
+    <div class="lt-arrow">↗</div>
+  </a>
+  <a href="https://linkedin.com" target="_blank" class="link-tile">
+    <div class="lt-icon">💼</div>
+    <div class="lt-label">Professional</div>
+    <div class="lt-title">LinkedIn Profile & Articles</div>
+    <div class="lt-arrow">↗</div>
+  </a>
+  <a href="sre-fundamentals.html" class="link-tile">
+    <div class="lt-icon">📡</div>
+    <div class="lt-label">Technical</div>
+    <div class="lt-title">SRE Fundamentals Guide</div>
+    <div class="lt-arrow">→</div>
+  </a>
+  <a href="mailto:hello@yashika.dev" class="link-tile">
+    <div class="lt-icon">📬</div>
+    <div class="lt-label">Contact</div>
+    <div class="lt-title">Get in Touch</div>
+    <div class="lt-arrow">→</div>
+  </a>
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="footer-name">Yashika Paul Mukhopadhyay</div>
+  <div class="footer-links">
+    <a href="index.html">Home</a>
+    <a href="sre-fundamentals.html">SRE Guide</a>
+    <a href="https://substack.com" target="_blank">Substack</a>
+    <a href="https://linkedin.com" target="_blank">LinkedIn</a>
+  </div>
+  <div class="footer-copy">© 2026 · Bengaluru, India</div>
+</footer>
+
+</body>
+</html>
